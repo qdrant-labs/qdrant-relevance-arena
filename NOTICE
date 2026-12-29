@@ -1,0 +1,19 @@
+Qdrant Relevance Arena
+
+This product includes software from the OpenSearch Project (https://opensearch.org/):
+
+- dashboards-search-relevance (https://github.com/opensearch-project/dashboards-search-relevance)
+  Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+- search-relevance (https://github.com/opensearch-project/search-relevance)
+  OpenSearch (https://opensearch.org/)
+  Copyright OpenSearch Contributors
+
+The OpenSearch Project does not endorse this product.
+
+It also includes:
+
+- The Mona Sans font (https://github.com/github/mona-sans), under the SIL Open Font License 1.1.
+  See ui/platform/fonts/OFL-MonaSans.txt.
+- Product names and photos in the screenshots in lab/images and docs/images, from Amazon Berkeley Objects
+  (https://amazon-berkeley-objects.s3.amazonaws.com/index.html), under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/).

@@ -1,0 +1,22 @@
+/*
+ * Copyright OpenSearch Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+.searchRelevanceTopNav {
+  // The offset parent for the tabs, so workbench_navigation.tsx can center the selected one.
+  position: relative;
+  overflow-x: auto;
+  flex-shrink: 0;
+
+  &__tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    min-width: max-content;
+  }
+
+  &__tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}

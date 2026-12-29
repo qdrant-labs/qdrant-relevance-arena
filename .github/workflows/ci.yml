@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22.18', '24']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t relevance-arena .
+      - run: docker run -d --name arena -p 5601:5601 relevance-arena
+      - name: The app and the lab answer
+        run: |
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-all-errors http://localhost:5601/healthz
+          curl --fail --silent --show-error --output /dev/null http://localhost:5601/
+          curl --fail --silent --show-error --output /dev/null http://localhost:5601/lab/
+      - if: failure()
+        run: docker logs arena

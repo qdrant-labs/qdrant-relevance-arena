@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab: Tune a Product Search with Qdrant Relevance Arena</title>
+<link rel="icon" type="image/svg+xml" href="../ui/platform/logo/qdrant-brandmark-primary.svg">
+<style>
+@font-face { font-family: 'Mona Sans'; src: url('../ui/platform/fonts/MonaSansVF.ttf') format('truetype'); font-weight: 200 900; font-stretch: 75% 125%; }
+:root { --page: #f8f8f9; --card: #fff; --text: #141b25; --muted: #636d79; --line: #e4e6e9; --accent: #544dff; --accent-text: #4031d5; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.6 'Mona Sans', -apple-system, 'Segoe UI', sans-serif; }
+header { position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--line); }
+header div { max-width: 1160px; margin: auto; height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 16px; font-weight: 500; }
+header img { height: 24px; }
+header span { border-left: 1px solid var(--line); padding-left: 16px; }
+.layout { max-width: 1160px; margin: auto; padding: 40px 24px 96px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; }
+nav { position: sticky; top: 88px; align-self: start; font-size: 14px; }
+nav ol { list-style: none; margin: 0; padding: 0; }
+nav a { display: block; padding: 6px 0; color: var(--muted); text-decoration: none; }
+nav a:hover { color: var(--accent-text); }
+h1, h2, h3 { font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+h1 { font-size: 40px; margin: 0 0 16px; }
+h2 { font-size: 28px; margin: 72px 0 16px; padding-top: 32px; border-top: 1px solid var(--line); }
+h3 { font-size: 19px; margin: 36px 0 8px; }
+p, ul, ol { margin: 0 0 16px; }
+main > p, main > ul, main > ol { max-width: 720px; }
+li { margin-bottom: 6px; }
+a { color: var(--accent-text); }
+.lead { font-size: 19px; }
+.time { color: var(--muted); font-size: 14px; margin-top: -8px; }
+code, pre { font-family: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+code { background: #eeeef2; border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere; }
+.code { position: relative; margin: 0 0 20px; }
+pre { margin: 0; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; line-height: 1.5; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+.code button { position: absolute; top: 8px; right: 8px; font: 500 13px 'Mona Sans', sans-serif; padding: 4px 10px; border: 1px solid #cdd0d5; border-radius: 6px; background: var(--card); color: var(--accent-text); cursor: pointer; }
+figure { margin: 24px 0 28px; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 8px; }
+.note { background: #f0f6fc; border: 1px solid #c1dcf3; border-radius: 8px; padding: 16px 20px; margin: 0 0 24px; color: #144179; }
+.note p:last-child { margin: 0; }
+.table { overflow-x: auto; margin: 0 0 24px; }
+table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); font-size: 15px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.files { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; list-style: none; }
+.files a { display: block; padding: 8px 14px; border: 1px solid #cdd0d5; border-radius: 8px; background: var(--card); text-decoration: none; font-weight: 500; }
+a:focus-visible, button:focus-visible { outline: 3px solid #aaa7ff; outline-offset: 2px; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } nav { position: static; } h1 { font-size: 32px; } }
+</style>
+</head>
+<body>
+<header><div><img src="../ui/platform/logo/qdrant-logo-light.svg" alt="Qdrant"><span>Relevance Arena Lab</span></div></header>
+<div class="layout">
+<nav aria-label="Steps"><ol>
+<li><a href="#start">Start Relevance Arena</a></li>
+<li><a href="#dataset">Meet the Dataset</a></li>
+<li><a href="#compare">1. Compare Two Searches</a></li>
+<li><a href="#queries">2. Create a Query Set</a></li>
+<li><a href="#configurations">3. Save Three Searches</a></li>
+<li><a href="#overlap">4. Measure the Overlap</a></li>
+<li><a href="#ratings">5. Add Ratings</a></li>
+<li><a href="#evaluate">6. Score Each Search</a></li>
+<li><a href="#optimize">7. Optimize the Hybrid Search</a></li>
+<li><a href="#save">8. Save and Confirm</a></li>
+<li><a href="#own">Use Your Own Queries</a></li>
+<li><a href="#help">Troubleshooting</a></li>
+</ol></nav>
+<main>
+
+<h1>Tune a Product Search with Relevance Arena</h1>
+<p class="lead">You have a catalog of 44,932 products, and three ways to search it: by the words in the name, by what the photo shows, or by both. In this lab you find out which one works best, and then you improve it.</p>
+<p>Along the way you use every part of Relevance Arena. You need Docker and no experience with search metrics. The lab doesn't need an API key.</p>
+<p>These are the files for the lab. Download all three now:</p>
+<ul class="files">
+<li><a href="files/queries.jsonl" download>queries.jsonl</a></li>
+<li><a href="files/ratings.csv" download>ratings.csv</a></li>
+<li><a href="files/ratings-complete.csv" download>ratings-complete.csv</a></li>
+</ul>
+
+<h2 id="start">Start Relevance Arena</h2>
+<p>In the project folder, run:</p>
+<pre><code>docker compose up -d --build</code></pre>
+<p>This starts Qdrant and Relevance Arena. It also starts a small helper named <code>dataset</code>, which tells Qdrant to download the sample products (183 MB) and then stops. Follow its progress with:</p>
+<pre><code>docker compose logs -f dataset</code></pre>
+<p>Go on when it says that <code>amazon-berkeley</code> has 44,932 products, or that the collection is already there. Then open Relevance Arena at <a href="http://localhost:5601">localhost:5601</a>.</p>
+
+<h2 id="dataset">Meet the Dataset</h2>
+<p>Open the collection in the <a href="http://localhost:7333/dashboard#/collections/amazon-berkeley">Qdrant dashboard</a>. Each product is one point, with a name, a brand, a product type, a country, and a photo.</p>
+<figure><img src="images/dashboard.webp" alt="The amazon-berkeley collection in the Qdrant dashboard. Two products are listed, each with its fields, its photo, and a default vector of length 512." loading="lazy"><figcaption>Products in the Qdrant dashboard.</figcaption></figure>
+<p>You can search the products in two ways:</p>
+<ul>
+<li><strong>Keyword search</strong> compares the words of the query with the words in <code>name</code>, using BM25. It is precise, but it only knows what the seller wrote.</li>
+<li><strong>Image search</strong> uses the default vector. A CLIP model turned each photo into 512 numbers, and it can turn a text into numbers of the same kind. A query for "floral phone case" then lands near photos of floral phone cases, whatever their names say.</li>
+</ul>
+
+<h2 id="compare">1. Compare Two Searches</h2>
+<p>Start with a single query, to get a feeling for the results. On the <strong>Experiments</strong> tab, choose <strong>Query Analysis</strong>.</p>
+<figure><img src="images/experiment-types.webp" alt="The Experiments page with four cards: Query Analysis, Query Set Comparison, Search Evaluation, and Hybrid Search Optimizer. The list of experiments is empty." loading="lazy"><figcaption>The four types of experiments. You use all of them in this lab.</figcaption></figure>
+<ol>
+<li>Type <code>red leather sofa</code> in the search bar.</li>
+<li>Choose the collection <code>amazon-berkeley</code> in both setups.</li>
+<li>Paste the keyword search into Setup 1:
+<pre><code>{
+  "query": { "text": "%queryText%" },
+  "using": "name",
+  "limit": 10
+}</code></pre></li>
+<li>Paste this search into Setup 2:
+<pre><code>{
+  "prefetch": {
+    "query": { "text": "%queryText%" },
+    "using": "name",
+    "limit": 100
+  },
+  "query": "65a7caca-800e-5f53-a295-9cc63aed385f",
+  "limit": 10
+}</code></pre></li>
+<li>Click <strong>Search</strong>.</li>
+</ol>
+<figure><img src="images/live-setup.webp" alt="The Query Analysis page with numbered markers on the search bar, the collection, the query of Setup 1, the query of Setup 2, and the Search button." loading="lazy"><figcaption>The numbers match the steps. Relevance Arena replaces <code>%queryText%</code> with the text in the search bar.</figcaption></figure>
+<p>Setup 2 takes the best 100 keyword results and sorts them by how much their photo looks like one product: the long ID belongs to a red leather sofa. In the results, set <strong>Display Field</strong> to <strong>Name</strong>.</p>
+<figure><img src="images/live-results.webp" alt="Two lists of products with photos. Setup 1 has a red sofa first, but two pairs of boys' shoes among its first seven results. The first seven results of Setup 2 are all sofas, most of them brown. The lists have 2 products in common." loading="lazy"><figcaption>Indigo is only in Setup 1, orange is only in Setup 2, and teal lines connect the products that both searches found.</figcaption></figure>
+<p>Look at the shoes in Setup 1. Their brand is Red Wagon and they are made of leather, so two of the three words match. In Setup 2 the first results are all sofas, because shoes don't look like one. Most of them are brown, though, and the red sofa from Setup 1 is missing: Qdrant leaves out the product you use as the example.</p>
+<p>Neither list is perfect, and this is one query. To choose a search, you need more queries and a way to count.</p>
+
+<h2 id="queries">2. Create a Query Set</h2>
+<p>A query set holds the queries that you test with. On the <strong>Query Sets</strong> tab, create one:</p>
+<ol>
+<li>Name it <code>Lab: 20 shopping queries</code>.</li>
+<li>Upload <code>queries.jsonl</code>. The preview shows the first five queries.</li>
+<li>Click <strong>Create Query Set</strong>.</li>
+</ol>
+<figure><img src="images/query-set.webp" alt="The Query Set form with numbered markers on the name, the uploaded file queries.jsonl, and the Create Query Set button. A preview lists the first five of 20 queries." loading="lazy"><figcaption>The empty "Reference" lines are normal: this file has no reference answers.</figcaption></figure>
+<p>Each line of the file is one query. Besides the text, it has the field <code>imageVector</code>, with the 512 numbers that CLIP makes from that text:</p>
+<pre class="plain"><code>{"queryText": "red leather sofa", "imageVector": [0.016807, 0.004424, ...]}</code></pre>
+<p>A local Qdrant doesn't create embeddings, so the file brings them along. Any extra field like this one can be used in a search, as you see in the next step.</p>
+
+<h2 id="configurations">3. Save Three Searches</h2>
+<p>A search configuration is a search with a name. On the <strong>Search Configurations</strong> tab, create the first one:</p>
+<ol>
+<li>Name it <code>Lab: keyword</code>.</li>
+<li>Choose the collection <code>amazon-berkeley</code>.</li>
+<li>Paste the query:
+<pre><code>{
+  "query": { "text": "%queryText%" },
+  "using": "name"
+}</code></pre></li>
+<li>Type a query to test with, such as <code>dog bed</code>.</li>
+<li>Click <strong>Validate Search Configuration</strong>. If you see results, the search works.</li>
+<li>Click <strong>Create Search Configuration</strong>.</li>
+</ol>
+<figure><img src="images/search-configuration.webp" alt="The Search Configuration form with numbered markers on the name, the collection, the query, the test query, the Validate button, and the Create button. The test found 5 products." loading="lazy"><figcaption>There is no <code>limit</code> here. Each experiment sets how many results to get.</figcaption></figure>
+<p>Create a second one, <code>Lab: image</code>. It takes the vector from the query set, by the name of its field:</p>
+<pre><code>{
+  "query": "{{imageVector}}"
+}</code></pre>
+<p>And a third one, <code>Lab: hybrid</code>. It runs both searches and combines the two lists:</p>
+<pre><code>{
+  "prefetch": [
+    { "query": { "text": "%queryText%" }, "using": "name", "limit": 30 },
+    { "query": "{{imageVector}}", "limit": 30 }
+  ],
+  "query": { "fusion": "rrf" }
+}</code></pre>
+<p>RRF is Reciprocal Rank Fusion. It looks only at positions: a product near the top of either list gets a good score, and a product near the top of both gets a better one.</p>
+<p>Skip the validation for these two. It knows the text you type, but not the vector.</p>
+
+<h2 id="overlap">4. Measure the Overlap</h2>
+<p>Does the hybrid search return other products than the keyword search? On the <strong>Experiments</strong> tab, choose <strong>Query Set Comparison</strong>:</p>
+<ol>
+<li>Name it <code>Lab: keyword vs hybrid</code>.</li>
+<li>Choose the query set.</li>
+<li>Leave <strong>K Value</strong> at 10. K is the number of results to look at for each query.</li>
+<li>Choose <code>Lab: keyword</code> and <code>Lab: hybrid</code>.</li>
+<li>Click <strong>Start Evaluation</strong>. Then open the experiment from the list.</li>
+</ol>
+<figure><img src="images/compare-setup.webp" alt="The Query Set Comparison form with numbered markers on the experiment name, the query set, the K value, the two search configurations, and the Start Evaluation button." loading="lazy"><figcaption>A comparison needs two search configurations and no ratings.</figcaption></figure>
+<p>Click a query in the table to see its two lists of results.</p>
+<figure><img src="images/compare-query.webp" alt="The result of the comparison: Jaccard 0.36, RBO50 0.44, RBO90 0.50, and frequency weighted 0.52. The query red leather sofa is open, and both searches have 6 products in common. The hybrid list has more red sofas." loading="lazy"><figcaption>The comparison, with one query open.</figcaption></figure>
+<p>All of these numbers go from 0 (nothing in common) to 1 (the same):</p>
+<ul>
+<li><strong>Jaccard</strong> is the share of products that both lists have, out of all the products in either one. The order doesn't matter.</li>
+<li><strong>RBO</strong> (rank-biased overlap) also looks at the order, and the first positions count most. <code>rbo50</code> cares almost only about the first few, and <code>rbo90</code> looks further down.</li>
+</ul>
+<p>Your RBO values can differ from these by 0.1 or more, because products with the same score can change places between runs.</p>
+<p>A Jaccard of 0.36 is a big difference: about half of the ten products change. It doesn't tell you which list is better. For that, somebody has to say which products are good.</p>
+
+<h2 id="ratings">5. Add Ratings</h2>
+<p>A judgment list says how well a product fits a query. The lab's ratings go from 0 to 3:</p>
+<div class="table"><table>
+<thead><tr><th>Rating</th><th>Meaning</th><th>Example for "red leather sofa"</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>Everything the query asks for</td><td>A red leather sofa</td></tr>
+<tr><td>2</td><td>One detail is missing</td><td>A brown leather sofa</td></tr>
+<tr><td>1</td><td>Only related</td><td>A brown fabric sofa</td></tr>
+<tr><td>0</td><td>Wrong</td><td>Red Wagon shoes</td></tr>
+</tbody></table></div>
+<p>On the <strong>Judgments</strong> tab, create a list:</p>
+<ol>
+<li>Name it <code>Lab: ratings</code>.</li>
+<li>Leave the type at <strong>Explicit (Imported)</strong>.</li>
+<li>Upload <code>ratings.csv</code>. The preview should say 383 successful records.</li>
+<li>Click <strong>Create Judgment List</strong>.</li>
+</ol>
+<figure><img src="images/judgment-import.webp" alt="The Judgment List form with numbered markers on the name, the type, the uploaded file ratings.csv, and the Create button. The preview says 383 records for 20 queries." loading="lazy"><figcaption>The file has one rating per line, as <code>query,docid,rating</code>. The document ID is the ID of the point in Qdrant.</figcaption></figure>
+<p>Open the list to check single ratings. You can filter it by query.</p>
+<figure><img src="images/judgment-view.webp" alt="The details of the judgment list: a table with a query, a document ID, and a rating in each row." loading="lazy"><figcaption>The ratings of the imported list.</figcaption></figure>
+<div class="note"><p><strong>Who made these ratings?</strong> Claude, an AI model, read the name and looked at the photo of the first ten results of each of your three searches. No person has checked them. You will disagree with some, as you would with a colleague's. For a real project, have people who know your customers rate at least a sample.</p></div>
+<h3>Optional: Let a Language Model Rate</h3>
+<p>With a Claude API key, Relevance Arena can create the ratings itself. This costs money, and it sends the queries and product data to Anthropic. The lab works without it.</p>
+<ol>
+<li>Copy <code>.env.example</code> to <code>.env</code>, and set <code>ANTHROPIC_API_KEY</code> in it. Run <code>docker compose up -d</code> again.</li>
+<li>Create a judgment list of the type <strong>Explicit (LLM Judge)</strong>.</li>
+<li>Choose the query set, all three search configurations, a K value of 10, and a model.</li>
+<li>Under <strong>Advanced Settings</strong>, you can limit which fields the model reads, and try the prompt on a few products first.</li>
+</ol>
+<figure><img src="images/judgment-llm.webp" alt="The Judgment List form for a language model, with fields for the name, type, query set, search configurations, K value, and model." loading="lazy"><figcaption>The form for ratings by a language model.</figcaption></figure>
+<p>The model reads the product's fields. It doesn't see the photo, so it can't tell that a sofa is red unless the name or the color says so. Its ratings go from 0 to 1, so use them on their own and don't mix them with the lab's files.</p>
+
+<h2 id="evaluate">6. Score Each Search</h2>
+<p>Now you have queries, searches, and ratings. On the <strong>Experiments</strong> tab, choose <strong>Search Evaluation</strong>:</p>
+<ol>
+<li>Name it <code>Lab: evaluate keyword</code>.</li>
+<li>Choose the query set.</li>
+<li>Leave <strong>K Value</strong> at 10.</li>
+<li>Choose <code>Lab: keyword</code>.</li>
+<li>Choose <code>Lab: ratings</code>.</li>
+<li>Click <strong>Start Evaluation</strong>.</li>
+</ol>
+<figure><img src="images/evaluate-setup.webp" alt="The Search Evaluation form with numbered markers on the experiment name, query set, K value, search configuration, judgments, and the Start Evaluation button." loading="lazy"><figcaption>An evaluation scores one search configuration.</figcaption></figure>
+<p>Do the same for <code>Lab: image</code> and <code>Lab: hybrid</code>. Then open the first one.</p>
+<figure><img src="images/evaluate-keyword.webp" alt="The evaluation of the keyword search, with NDCG 0.77, coverage 0.99, precision 0.58, recall 0.60, and MRR 0.82. A chart shows most queries with an NDCG over 0.6, and two near 0.1." loading="lazy"><figcaption>The keyword search. Each dot on the curve is a query.</figcaption></figure>
+<p>These are the numbers to know:</p>
+<ul>
+<li><strong>NDCG</strong> is the main score. It is 1 when the best products come first, and it drops as they move down. The rest of this lab uses it.</li>
+<li><strong>Coverage</strong> is the share of results that have a rating. Check it first, because a product without a rating counts as a bad one.</li>
+<li><strong>Precision</strong> is the share of the results that are relevant, and <strong>recall</strong> is the share of the known relevant products that were found.</li>
+<li><strong>MRR</strong> shows how early the first relevant product appears. It is 1 if it always comes first.</li>
+</ul>
+<p>This table compares the three searches: the average NDCG, and four of the queries behind it.</p>
+<div class="table"><table>
+<thead><tr><th>NDCG@10</th><th class="n">Keyword</th><th class="n">Image</th><th class="n">Hybrid</th></tr></thead>
+<tbody>
+<tr><td><strong>Average of 20 queries</strong></td><td class="n"><strong>0.77</strong></td><td class="n"><strong>0.65</strong></td><td class="n"><strong>0.78</strong></td></tr>
+<tr><td>floral phone case</td><td class="n">0.08</td><td class="n">0.91</td><td class="n">0.46</td></tr>
+<tr><td>blue velvet armchair</td><td class="n">0.11</td><td class="n">0.73</td><td class="n">0.53</td></tr>
+<tr><td>round glass coffee table</td><td class="n">0.98</td><td class="n">0.19</td><td class="n">0.78</td></tr>
+<tr><td>hard shell suitcase</td><td class="n">1.00</td><td class="n">0.64</td><td class="n">0.87</td></tr>
+</tbody></table></div>
+<p>The average says that the hybrid search is no better than the keyword search. The single queries say more. Keyword search fails badly on two of them, while hybrid search never falls that low, but loses some quality where the keywords were already right.</p>
+<p>To see why a query scores low, search for it in the table at the end of the page and click it.</p>
+<figure><img src="images/evaluate-query.webp" alt="The document scores for floral phone case: ten document IDs with ratings of 0 and 1, and two marked N/A." loading="lazy"><figcaption>None of the ten products for "floral phone case" has a rating higher than 1. N/A means that nobody rated the product.</figcaption></figure>
+<div class="note"><p><strong>Your numbers can differ by about 0.01.</strong> Many products get exactly the same score, above all with RRF, and Qdrant doesn't always return them in the same order. Treat differences of that size as a tie.</p></div>
+
+<h2 id="optimize">7. Optimize the Hybrid Search</h2>
+<p>The hybrid search has settings that you chose without testing: the way to combine the lists, the weight of each one, and how many results to take from each (<code>limit</code> in <code>prefetch</code>). The optimizer tries 18 other combinations. On the <strong>Experiments</strong> tab, choose <strong>Hybrid Search Optimizer</strong>:</p>
+<ol>
+<li>Name it <code>Lab: optimize hybrid</code>.</li>
+<li>Choose the query set.</li>
+<li>Leave <strong>K Value</strong> at 10.</li>
+<li>Choose <code>Lab: hybrid</code>.</li>
+<li>Choose <code>Lab: ratings</code>.</li>
+<li>Click <strong>Start Evaluation</strong>.</li>
+</ol>
+<figure><img src="images/optimize-setup.webp" alt="The Hybrid Search Optimizer form with numbered markers on the experiment name, query set, K value, search configuration, judgments, and the Start Evaluation button." loading="lazy"><figcaption>The optimizer needs a search with at least two searches in <code>prefetch</code>.</figcaption></figure>
+<figure><img src="images/optimize-partial.webp" alt="The optimizer's result. It says that no variant beats the current settings, with NDCG 0.777, and warns that 85 of 436 results have no rating. In the ranking, the current settings are first." loading="lazy"><figcaption>The first result. In the names, "name" is the keyword search and "default vector" is the image search.</figcaption></figure>
+<p>Your settings seem to be the best already, or very close to it. Before you believe that, read the warning: 85 of 436 results have no rating. Go to page 2 of the ranking.</p>
+<figure><img src="images/optimize-partial-end.webp" alt="The end of the ranking. DBSF with prefetch 50 is number 15 with a coverage of 72 percent, and DBSF with prefetch 100 is last, number 19, with a coverage of 64 percent." loading="lazy"><figcaption>The variants at the end of the ranking also have the lowest coverage.</figcaption></figure>
+<p>The last one, DBSF with prefetch 100, has a coverage of 64%. More than a third of its results are products that nobody rated, and all of them count as bad. Maybe they are bad. Maybe they are good products that your first three searches never found.</p>
+<h3>Fill in the Missing Ratings</h3>
+<p>There are two ways to find out. With an API key, you can click <strong>Rate with a language model</strong> and then score the same results again. Because your ratings come from a file, the model rates all of the results in a new list: two scales can't be mixed. In this lab, use the second file, which adds 85 ratings made in the same way as the first ones:</p>
+<ol>
+<li>Create a judgment list named <code>Lab: complete ratings</code> from <code>ratings-complete.csv</code>. It has 468 records.</li>
+<li>Run the optimizer again with this list. Name it <code>Lab: optimize with complete ratings</code>.</li>
+</ol>
+<figure><img src="images/optimize-complete.webp" alt="The optimizer's second result. The best variant is DBSF with equal weights and prefetch 100, with NDCG 0.883 against 0.760 for the current settings. All variants have a coverage of 100 percent." loading="lazy"><figcaption>The same searches with complete ratings.</figcaption></figure>
+<p>The variant that was last is now first: 0.883, against 0.760 for your settings. The searches are the same as before. Only the ratings changed.</p>
+<p>DBSF is Distribution-Based Score Fusion. RRF only sees positions, while DBSF uses the scores themselves, so a product that wins its list by a wide margin keeps that advantage. It also got more products to choose from: 100 from each list instead of 30.</p>
+<p><strong>Better / worse</strong> shows whether an improvement is broad. Here, the winner is better on 15 queries and worse on 5. If it were 3 and 2, a high average could be luck.</p>
+
+<h2 id="save">8. Save and Confirm</h2>
+<p>Click <strong>Save as search configuration</strong>. Relevance Arena creates the new configuration and opens it.</p>
+<figure><img src="images/optimize-save.webp" alt="The saved search configuration, named Lab: hybrid (DBSF, equal weights, prefetch 100). Its query has two searches with limit 100, combined with dbsf." loading="lazy"><figcaption>Your application can send this query to Qdrant, with its own text and vector filled in.</figcaption></figure>
+<p>Check it with one more <strong>Search Evaluation</strong>, using the new configuration and <code>Lab: complete ratings</code>.</p>
+<figure><img src="images/evaluate-winner.webp" alt="The evaluation of the new search configuration: NDCG 0.88, coverage 1, precision 0.77, and MRR 0.93. In the chart, most queries are over 0.8." loading="lazy"><figcaption>The new search. Compare its curve with the one of the keyword search.</figcaption></figure>
+<p>Now most queries score over 0.8. Some problems remain: "floral phone case" still scores 0.46, while image search alone did much better. One setting for all queries is always a compromise.</p>
+<div class="note"><p><strong>Be careful with this number.</strong> You chose the winner with the same 20 queries that you score it with, so 0.88 is a little optimistic. Before you change a real search, confirm the result with queries that the optimizer hasn't seen.</p></div>
+<p>The <strong>Experiments</strong> tab keeps everything that you ran, so you can go back to it after the next change.</p>
+<figure><img src="images/experiments-list.webp" alt="The list of experiments, with the seven experiments of this lab, all completed." loading="lazy"><figcaption>The seven experiments of this lab.</figcaption></figure>
+
+<h2 id="own">Use Your Own Queries</h2>
+<p>Write your queries in a text file named <code>my-queries.txt</code>, one per line. Download <a href="files/embed_queries.py" download>embed_queries.py</a>, which adds the image vectors, and run it with <a href="https://docs.astral.sh/uv/">uv</a>:</p>
+<pre><code>uv run --with fastembed embed_queries.py my-queries.txt > my-queries.jsonl</code></pre>
+<p>Upload the result as a new query set. Your three search configurations work with it as they are. The ratings don't: they belong to the lab's queries, so rate the new results yourself or with a language model.</p>
+<p>For your own collection, these are the steps to repeat:</p>
+<ol>
+<li>Collect real queries, 50 or more if you can, including some that go wrong today.</li>
+<li>Save your current search and at least one alternative.</li>
+<li>Rate the results of all of them.</li>
+<li>Evaluate, look at the coverage, and add ratings until it is close to 1.</li>
+<li>Optimize, save the winner, and confirm it with new queries.</li>
+</ol>
+
+<h2 id="help">Troubleshooting</h2>
+<h3>The Collection Is Missing</h3>
+<p>Run <code>docker compose logs dataset</code>. If the download failed, start it again with <code>docker compose up -d dataset</code>. A status of "Exited (0)" is normal: the helper stops when it is done.</p>
+<h3>Every Score Is 0</h3>
+<p>Ratings belong to queries by their exact text. Check that the query set and the judgment list come from the same lab files.</p>
+<h3>A Search Fails with an Error About <code>imageVector</code></h3>
+<p>The search uses a field that the query doesn't have. Use the lab's query set, and don't use <code>Lab: image</code> or <code>Lab: hybrid</code> in <strong>Query Analysis</strong>, which only knows the text you type.</p>
+<h3>Photos Don't Appear</h3>
+<p>Your browser loads them from Amazon's servers, so it needs an internet connection.</p>
+<h3>Clean Up</h3>
+<p>Each list in Relevance Arena has a delete button. <code>docker compose down</code> stops everything and keeps your data. To remove the products too, put <code>SAMPLE_DATASET=off</code> in the <code>.env</code> file first, or the next start imports them again. Then delete the collection in the Qdrant dashboard.</p>
+<h3>Credits</h3>
+<p>The products come from the <a href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html">Amazon Berkeley Objects dataset</a>, under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a>. Qdrant added the vectors.</p>
+</main>
+</div>
+<script>
+for (const pre of document.querySelectorAll('pre:not(.plain)')) {
+  const box = document.createElement('div');
+  box.className = 'code';
+  pre.replaceWith(box);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Copy';
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(pre.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      getSelection().selectAllChildren(pre);
+      button.textContent = 'Selected';
+    }
+    setTimeout(() => (button.textContent = 'Copy'), 1500);
+  });
+  box.append(pre, button);
+}
+</script>
+</body>
+</html>

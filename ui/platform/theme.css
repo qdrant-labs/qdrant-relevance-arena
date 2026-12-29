@@ -1,0 +1,552 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The Qdrant look: colors, font and radius. Values come from qdrant-brand-kit, in its light theme
+ * and with its names, so they're easy to compare. Selectors repeat OUI's own, and main.tsx imports
+ * this file last, so at equal weight these rules win.
+ */
+
+/* The kit's font file, not modified. */
+@font-face {
+  font-family: 'Mona Sans';
+  src: url('./fonts/MonaSansVF.ttf') format('truetype');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+}
+
+/* The same file at its display size, for headings. */
+@font-face {
+  font-family: 'Mona Sans Display';
+  src: url('./fonts/MonaSansVF.ttf') format('truetype');
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  font-variation-settings: 'opsz' 72;
+}
+
+:root {
+  /* Palette */
+  --qd-color-neutral-0: #ffffff;
+  --qd-color-neutral-25: #f8f8f9;
+  --qd-color-neutral-50: #f3f3f5;
+  --qd-color-neutral-300: #cdd0d5;
+  --qd-color-neutral-600: #636d79;
+  --qd-color-neutral-900: #141b25;
+  --qd-color-indigo-100: #e0e8ff;
+  --qd-color-indigo-600: #544dff;
+  --qd-color-indigo-700: #4031d5;
+  --qd-color-indigo-800: #352caa;
+  --qd-color-teal-600: #009487;
+  --qd-color-teal-700: #0c766d;
+  --qd-color-blue-700: #005eb6;
+  --qd-color-orange-100: #fff2cf;
+  --qd-color-orange-600: #e07111;
+  --qd-color-orange-800: #943d1b;
+  --qd-color-green-700: #317e38;
+  --qd-color-status-info-text: #144179;
+  --qd-color-status-info-alert-fill: #f0f6fc;
+  --qd-color-status-info-border: #c1dcf3;
+
+  /* Roles */
+  --page: var(--qd-color-neutral-25);
+  --card: var(--qd-color-neutral-0);
+  --field: var(--qd-color-neutral-25);
+  --hover: var(--qd-color-neutral-50);
+  --text: var(--qd-color-neutral-900);
+  --text-secondary: var(--qd-color-neutral-600);
+  --border: color-mix(in oklab, var(--text) 10%, transparent);
+  --control-border: var(--qd-color-neutral-300);
+  --accent: var(--qd-color-indigo-600);
+  --accent-hover: var(--qd-color-indigo-700);
+  --accent-text: var(--qd-color-indigo-700);
+  --accent-tint: color-mix(in srgb, var(--accent) 10%, transparent);
+  --focus-ring: color-mix(in oklab, var(--accent) 30%, transparent);
+
+  /* Comparison of two searches */
+  --first: var(--accent);
+  --first-tint: var(--qd-color-indigo-100);
+  --first-text: var(--qd-color-indigo-800);
+  --second: var(--qd-color-orange-600);
+  --second-tint: var(--qd-color-orange-100);
+  --second-text: var(--qd-color-orange-800);
+  --both: var(--qd-color-teal-600);
+  /* A step darker, so that white numbers on it are easy to read. */
+  --both-fill: var(--qd-color-teal-700);
+
+  /* Shape */
+  --radius: 8px;
+  --header-height: 56px;
+
+  /* Font. OUI reads --eui-font-family. */
+  --font-heading: 'Mona Sans Display', 'Mona Sans', sans-serif;
+  --eui-font-family: 'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* --- Page, text and header --- */
+
+html,
+.euiPage {
+  background-color: var(--page);
+}
+
+html,
+body,
+.euiText,
+.euiTab,
+.euiTableRowCell,
+.euiTableHeaderCell,
+.euiTableHeaderCellCheckbox,
+.euiTableHeaderButton,
+.euiFormLabel,
+.euiStat .euiStat__title,
+.euiDescriptionList .euiDescriptionList__title,
+.euiDescriptionList .euiDescriptionList__description {
+  color: var(--text);
+}
+
+/* Without these two sets the letters a and g aren't Qdrant's. Form controls don't inherit them. */
+html,
+button,
+input,
+select,
+textarea {
+  font-feature-settings: 'ss05' on, 'ss06' on;
+}
+
+.euiTable {
+  font-feature-settings: 'ss05' on, 'ss06' on, 'tnum' on;
+}
+
+body {
+  letter-spacing: 0;
+}
+
+.euiTitle,
+.euiModalHeader__title,
+.euiText h1,
+.euiText h2,
+.euiText h3,
+.euiText h4 {
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* The comparison page sets a thin weight inline. */
+.search-relevance-config .euiTitle {
+  font-weight: 600 !important;
+}
+
+.euiTextColor--subdued,
+.euiFormHelpText {
+  color: var(--text-secondary);
+}
+
+/* The line numbers of the query editors were almost the same gray as their background.
+   The editor adds its own styles after these, hence the extra weight. */
+.ace_editor.ace_editor .ace_gutter {
+  background: var(--hover);
+  color: var(--text-secondary);
+}
+
+/* Strings and numbers in code were too light. These are the kit's colors for JSON. */
+.euiCodeBlock .token.string {
+  color: var(--qd-color-blue-700);
+}
+
+.euiCodeBlock .token.number {
+  color: var(--qd-color-green-700);
+}
+
+.arenaHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--header-height);
+  padding: 0 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+.arenaHeader__logo {
+  display: block;
+  height: 24px;
+}
+
+.arenaHeader__name {
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+  font-weight: 500;
+  line-height: 24px;
+}
+
+/* --- Cards and layers: thin borders, no shadows --- */
+
+.euiPanel,
+.euiPanel.euiPanel--hasShadow,
+.euiPageContent.euiPageContent.euiPanel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.euiPanel.euiPanel--noBorder:not(.euiPageContent) {
+  border: none;
+}
+
+/* OUI sets shadows for every color and state, with more specific selectors each time. */
+.euiButton,
+.euiButtonIcon,
+.euiPanel,
+.euiPopover__panel,
+.euiToolTip,
+.euiToast,
+.euiModal,
+.euiFlyout,
+.euiBottomBar,
+.euiTableRow,
+.euiCheckbox__square,
+.euiRadio__circle,
+.euiSwitch__thumb {
+  box-shadow: none !important;
+}
+
+.euiModal,
+.euiToast,
+.euiCallOut {
+  border-radius: var(--radius);
+}
+
+.euiToast {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+.euiFlyout {
+  border-left: 1px solid var(--border);
+}
+
+.euiTable.euiTable--responsive .euiTableRow {
+  border-radius: var(--radius);
+}
+
+/* The two setups of the comparison page. */
+.euiPanel.euiPanel--transparent.left-right-borders {
+  background-color: var(--card);
+}
+
+.euiTabs,
+.euiTable.euiTable--responsive .euiTableRow,
+.euiTableHeaderCell,
+.euiTableRowCell {
+  border-color: var(--border);
+}
+
+.euiHorizontalRule {
+  background-color: var(--border);
+}
+
+.euiCallOut--primary {
+  border-color: var(--qd-color-status-info-border);
+  background-color: var(--qd-color-status-info-alert-fill);
+}
+
+.euiCallOut--primary .euiCallOutHeader__title {
+  color: var(--qd-color-status-info-text);
+}
+
+.euiCallOut--primary .euiCallOutHeader__icon,
+.euiCallOut--primary .euiCallOut__closeIcon {
+  fill: var(--qd-color-status-info-text);
+}
+
+/* --- Buttons --- */
+
+.euiButton {
+  border-radius: var(--radius);
+}
+
+/* Not filled: the kit's outline button, neutral so that the filled one stands out. */
+.euiButton--primary {
+  color: var(--text);
+  border-color: var(--control-border);
+}
+
+.euiButton--primary:not([class*='isDisabled']):hover,
+.euiButton--primary:not([class*='isDisabled']):focus,
+.euiButton--primary:not([class*='isDisabled']):focus-within {
+  background-color: var(--hover);
+}
+
+.euiButton--primary.euiButton--fill:not([class*='isDisabled']) {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--qd-color-neutral-0);
+  font-weight: 600;
+}
+
+.euiButton--primary.euiButton--fill:not([class*='isDisabled']):hover,
+.euiButton--primary.euiButton--fill:not([class*='isDisabled']):focus,
+.euiButton--primary.euiButton--fill:not([class*='isDisabled']):focus-within {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.euiButtonIcon--primary {
+  color: var(--accent-text);
+}
+
+.euiButtonIcon--primary:not([class*='isDisabled']):hover,
+.euiButtonIcon--primary:not([class*='isDisabled']):focus,
+.euiButtonIcon--primary:not([class*='isDisabled']):focus-within,
+.euiButtonEmpty--primary:focus {
+  background-color: var(--accent-tint);
+}
+
+/* --- Links, tabs and selected items --- */
+
+.euiLink.euiLink--primary,
+.euiText a:not([class]),
+.euiFormHelpText a:not([class]),
+.euiButtonEmpty--primary,
+.euiTab.euiTab-isSelected,
+.euiPaginationButton-isActive.euiPaginationButton-isActive,
+.euiFormLabel.euiFormLabel-isFocused,
+.euiAccordion__button:focus .euiAccordion__iconWrapper,
+.euiAccordion__iconButton:focus,
+.euiTableHeaderButton:hover .euiTableCellContent__text,
+.euiTableHeaderButton:focus .euiTableCellContent__text {
+  color: var(--accent-text);
+}
+
+.euiLink.euiLink--primary:hover,
+.euiLink.euiLink--primary:focus,
+.euiText a:not([class]):hover,
+.euiText a:not([class]):focus {
+  color: var(--accent-hover);
+}
+
+/* A link inside a sentence can't differ from it by color alone. */
+.euiText a:not([class]),
+.euiFormHelpText a:not([class]),
+.euiText p .euiLink {
+  text-decoration: underline;
+}
+
+.euiTableHeaderButton:hover .euiTableSortIcon,
+.euiTableHeaderButton:focus .euiTableSortIcon {
+  fill: var(--accent-text);
+}
+
+.euiTab.euiTab-isSelected::after {
+  background-color: var(--accent);
+}
+
+.euiTab:focus,
+.euiLink:focus,
+.euiLink.euiLink--primary:focus,
+.euiText a:not([class]):focus,
+.euiContextMenuItem:focus,
+.euiSuperSelect__item:focus,
+.euiToast__closeButton:focus,
+.euiResizableButton:focus:not(:disabled) {
+  background-color: var(--accent-tint);
+}
+
+.euiComboBoxOption.euiComboBoxOption-isFocused,
+.euiFilterSelectItem.euiFilterSelectItem-isFocused,
+.euiSelectableListItem-isFocused:not([aria-disabled='true']),
+.euiSelectableListItem:hover:not([aria-disabled='true']) {
+  color: var(--accent-text);
+  background-color: var(--accent-tint);
+}
+
+.euiResizableButton:focus:not(:disabled)::before,
+.euiResizableButton:focus:not(:disabled)::after,
+.euiSwitch--primary .euiSwitch__body {
+  background-color: var(--accent);
+}
+
+.euiCheckbox .euiCheckbox__input:checked + .euiCheckbox__square,
+.euiCheckbox .euiCheckbox__input:indeterminate + .euiCheckbox__square,
+.euiRadio .euiRadio__input:checked + .euiRadio__circle {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+.euiToast--primary {
+  border-top-color: var(--accent);
+}
+
+.euiLoadingSpinner {
+  border-color: var(--accent) var(--control-border) var(--control-border);
+}
+
+/* --- Fields --- */
+
+.euiFieldText,
+.euiFieldNumber,
+.euiFieldSearch,
+.euiTextArea,
+.euiSelect,
+.euiSuperSelectControl,
+.euiFilePicker__prompt,
+.euiComboBox .euiComboBox__inputWrap {
+  background-color: var(--field);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--control-border);
+}
+
+.euiFieldText::placeholder,
+.euiFieldNumber::placeholder,
+.euiFieldSearch::placeholder,
+.euiTextArea::placeholder,
+.euiComboBox .euiComboBoxPlaceholder {
+  color: var(--text-secondary);
+}
+
+/* The ring replaces OUI's line at the bottom, which doesn't fit round corners. */
+.euiFieldText:focus,
+.euiFieldNumber:focus,
+.euiFieldSearch:focus,
+.euiTextArea:focus,
+.euiSelect:focus,
+.euiSuperSelectControl:focus,
+.euiSuperSelectControl.euiSuperSelect--isOpen__button,
+.euiFilePicker__showDrop .euiFilePicker__prompt,
+.euiFilePicker__input:focus + .euiFilePicker__prompt,
+.euiComboBox.euiComboBox-isOpen .euiComboBox__inputWrap {
+  background-color: var(--card);
+  background-image: none;
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 2px var(--focus-ring);
+}
+
+/* --- Keyboard focus --- */
+
+.arenaHeader a:focus-visible,
+.euiButton:focus-visible,
+.euiButtonEmpty:focus-visible,
+.euiButtonIcon:focus-visible,
+.euiLink.euiLink:focus-visible,
+.euiPanel--isClickable:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.euiTab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* --- Prompt editor: its tags have the old blue as an inline style --- */
+
+[data-test-subj='promptTemplateEditor'] [data-tag] {
+  background-color: var(--accent) !important;
+}
+
+/* --- Comparison of two searches --- */
+
+.arenaOverlap {
+  max-width: 48rem;
+  margin: 24px auto 32px;
+}
+
+.arenaOverlap__counts {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.arenaOverlap__count {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.arenaOverlap__count:nth-child(2) {
+  flex: none;
+}
+
+.arenaOverlap__count:first-child {
+  text-align: left;
+}
+
+.arenaOverlap__count:last-child {
+  text-align: right;
+}
+
+.arenaOverlap__value {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+}
+
+.arenaOverlap__label {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.arenaOverlap__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+}
+
+.arenaOverlap__bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.arenaOverlap__bar > div {
+  flex-basis: 0;
+}
+
+.arenaOverlap--first {
+  background-color: var(--first);
+}
+
+.arenaOverlap--both {
+  background-color: var(--both);
+}
+
+.arenaOverlap--second {
+  background-color: var(--second);
+}
+
+/* The rank of each result, and the lines between the results in both lists. */
+.bg-result-set-1 {
+  background-color: var(--first-tint);
+  color: var(--first-text);
+}
+
+.bg-result-set-2 {
+  background-color: var(--second-tint);
+  color: var(--second-text);
+}
+
+.bg-unchanged {
+  background-color: var(--both-fill);
+  color: var(--qd-color-neutral-0);
+}
+
+#connection-lines line {
+  stroke: var(--both);
+  stroke-width: 2px;
+}
+
+/* Names and descriptions are text, not code. */
+[id^='result'][id$='-items'] .font-mono {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+}

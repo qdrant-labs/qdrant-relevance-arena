@@ -1,0 +1,43 @@
+# Starts Relevance Arena together with a local Qdrant. To use a Qdrant you already have, see README.md.
+# Both are reachable from this computer only: neither has a login here.
+services:
+  arena:
+    build: .
+    # Optional settings, such as ANTHROPIC_API_KEY. Variables in your shell are not used, so an old
+    # key there can't replace the one in the file.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    ports:
+      - "127.0.0.1:5601:5601"
+    volumes:
+      - arena-data:/data
+    depends_on:
+      - qdrant
+
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+    ports:
+      - "127.0.0.1:7333:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+  # Imports a sample dataset of products with photos, unless it is already there, and then stops.
+  # To skip it, put SAMPLE_DATASET=off in .env.
+  dataset:
+    build: .
+    command: ["node", "examples/dataset.mjs"]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      SAMPLE_DATASET: ${SAMPLE_DATASET:-on}
+    healthcheck:
+      disable: true
+    depends_on:
+      - qdrant
+    restart: on-failure:3
+
+volumes:
+  arena-data:
+  qdrant-data:
